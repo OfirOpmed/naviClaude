@@ -184,8 +184,8 @@ func TestMouseRightClickOpensMenuForRow(t *testing.T) {
 	if got := m.contextMenu.Session(); got == nil || got.ID != "a2" {
 		t.Errorf("menu session = %+v, want a2 (the clicked row)", got)
 	}
-	if selectedID(m) != "a2" {
-		t.Errorf("selected = %q, want a2", selectedID(m))
+	if selectedID(m) != "a1" {
+		t.Errorf("selected = %q, want a1 (right-click must not move the selection)", selectedID(m))
 	}
 	if x, y, _, _ := m.contextMenu.Rect(); x != xList || y != yTwo {
 		t.Errorf("menu at (%d,%d), want the click position (%d,%d)", x, y, xList, yTwo)
@@ -195,6 +195,46 @@ func TestMouseRightClickOpensMenuForRow(t *testing.T) {
 	press(m, tea.MouseButtonRight, xList, rowOf(t, m, "a1"))
 	if got := m.contextMenu.Session(); !m.contextMenu.IsVisible() || got == nil || got.ID != "a1" {
 		t.Errorf("menu session = %+v (visible %v), want a1", got, m.contextMenu.IsVisible())
+	}
+}
+
+func TestContextMenuFocusSelectsTarget(t *testing.T) {
+	m, _ := clickModel(t)
+	press(m, tea.MouseButtonRight, xList, yTwo)
+	if a := m.contextMenu.SelectedAction(); a != "focus" {
+		t.Fatalf("menu opens on %q, want focus", a)
+	}
+	next, _ := m.runContextMenuSelection()
+	*m = next.(Model)
+	if selectedID(m) != "a2" || m.mode != ModePassthrough {
+		t.Errorf("selected = %q mode = %v, want a2 focused", selectedID(m), m.mode)
+	}
+}
+
+func TestContextMenuCopySessionName(t *testing.T) {
+	m, _ := clickModel(t)
+	var copied string
+	m.copyText = func(s string) error { copied = s; return nil }
+	sess := &session.Session{ID: "a2", PeerName: "tomhalo-0e", Status: session.StatusIdle}
+	next, _ := m.executeContextAction("copy_name", sess)
+	*m = next.(Model)
+	if copied != "tomhalo-0e" {
+		t.Errorf("copied %q, want the peer name", copied)
+	}
+	if selectedID(m) != "a1" {
+		t.Errorf("selected = %q, copying must not move the selection", selectedID(m))
+	}
+}
+
+func TestCopyNameKey(t *testing.T) {
+	m, _ := clickModel(t)
+	var copied string
+	m.copyText = func(s string) error { copied = s; return nil }
+	m.sidebar.SelectedSession().PeerName = "zz-1a"
+	next, _ := m.handleKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(m.keys.CopyName)})
+	*m = next.(Model)
+	if copied != "zz-1a" {
+		t.Errorf("copied %q, want the selected session's name", copied)
 	}
 }
 
@@ -237,7 +277,7 @@ func TestMouseClickOutsideClosesOverlays(t *testing.T) {
 		if m.contextMenu.IsVisible() || m.mode != ModeList {
 			t.Errorf("menu visible = %v, mode = %v; want closed", m.contextMenu.IsVisible(), m.mode)
 		}
-		if selectedID(m) != "a2" {
+		if selectedID(m) != "a1" {
 			t.Errorf("click outside acted underneath: selected = %q", selectedID(m))
 		}
 	})

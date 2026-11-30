@@ -151,6 +151,7 @@ The title bar shows live counts (`↻ 1 restoring · ● 2 working · ◎ 1 need
 | `N` | New tmux session: pick a directory (starting at `new_session_dir`), then name it |
 | `r` | Rename session; on a group header, rename that tmux session |
 | `m` | Move a live session's window to another tmux session (pick one, or type a new name to create it) |
+| `y` | Copy the session's name: Claude Code's own name for it, the address other sessions message it by (`SendMessage`) |
 | `p` | Pin a live session to the top of its group, whatever its status; on a group header, pin that tmux session to the top of the list (again to unpin) |
 | `K` | Kill session (asks for `y`; any other key cancels) |
 | `F` | Open the changed-files sidebar and focus it |
@@ -241,7 +242,7 @@ Closed sessions sit in a separate Closed group: always last, collapsed until you
 | Click a group header | Collapse / expand the group |
 | Drag a live session | Drop it on another row to move its tmux window there, or on a group header to move it to the end of that tmux session (the group expands). Hold it at the top or bottom edge to scroll. Sets `session_sort_order` to `manual` |
 | Drag a group header | Reorder the tmux session groups (pinned and attention groups still rank first). Sets `group_sort_order` to `manual` |
-| Right-click a session | Open its [context menu](#context-menu) (also on search results; `Esc` returns to the search) |
+| Right-click a session | Open its [context menu](#context-menu) without changing the selection or preview (also on search results; `Esc` returns to the search) |
 | Right-click a group header | Rename the tmux session, start a new session in it, pin it to the top, or collapse / expand it |
 | Long-press a session (hold ~450ms, then release) | Open the context menu -- for tmux setups whose `MouseDown3Pane` binding swallows right-click |
 | Wheel over the session list | Move the selection up / down (in search, through the results; in passthrough, it first returns to the list) |
@@ -263,7 +264,7 @@ Mouse events only reach naviClaude when tmux has `set -g mouse on`.
 
 | Row | Items |
 |---|---|
-| Live session | Focus, Jump to pane, Detail, Set as unread (idle sessions), Pin to top / Unpin, Move to tmux session… (to another or a new one), Open in editor, Open in Finder / file manager, Copy session ID, Copy project path, Copy branch name, Kill session |
+| Live session | Focus, Jump to pane, Detail, Set as unread (idle sessions), Pin to top / Unpin, Move to tmux session… (to another or a new one), Open in editor, Open in Finder / file manager, Copy session name (Claude's name for it, the address `SendMessage` uses), Copy session ID, Copy project path, Copy branch name, Kill session |
 | Closed session | Resume, Resume & jump, Fork & Resume, Detail, Open in editor, Open in Finder / file manager, Copy session ID, Copy project path, Copy branch name, Copy resume command |
 | Group header | Rename tmux session, New session here, Pin to top / Unpin, Collapse / Expand |
 
@@ -288,6 +289,7 @@ keys:
   toggle_changed: "F"
   move_window: "m"
   pin_session: "p"
+  copy_name: "y"
   toggle_line_numbers: "#"
   next_attention: "space"
   filter_waiting: "w"

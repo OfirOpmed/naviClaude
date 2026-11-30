@@ -1226,6 +1226,9 @@ func (m Model) handleListKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case m.keys.PinSession:
 		return m.togglePin(m.sidebar.SelectedSession())
 
+	case m.keys.CopyName:
+		return m.copySessionName(m.sidebar.SelectedSession())
+
 	case m.keys.LineNumbers:
 		m.toggleLineNumbers()
 		return m, nil
@@ -2188,12 +2191,18 @@ func (m Model) executeContextAction(action string, sess *session.Session) (tea.M
 		if sess.Status == session.StatusClosed {
 			return m.openResumePicker(sess, false)
 		}
+		// A right-click menu leaves the selection alone, so focusing has to move it.
+		var cmd tea.Cmd
+		if sel := m.sidebar.SelectedSession(); sel == nil || sel.Key() != sess.Key() {
+			m.selectSessionInSidebar(sess)
+			cmd = m.afterSelectionChange()
+		}
 		m.unreadHoldPane = ""
 		m.clearPreviewSearch()
 		m.mode = ModePassthrough
 		m.preview.SetPassthrough(true)
 		m.statusbar.SetMode(ModePassthrough.String())
-		return m, nil
+		return m, cmd
 
 	case "mark_unread":
 		m.mode = ModeList
@@ -2257,6 +2266,11 @@ func (m Model) executeContextAction(action string, sess *session.Session) (tea.M
 		m.mode = ModeDetail
 		m.statusbar.SetMode(ModeDetail.String())
 		return m, loadDetailDataCmd(m.harnessFor(sess), sess)
+
+	case "copy_name":
+		m.mode = ModeList
+		m.statusbar.SetMode(ModeList.String())
+		return m.copySessionName(sess)
 
 	case "copy_id":
 		// Best-effort clipboard copy; silently ignore errors.
@@ -3130,6 +3144,24 @@ func detectCurrentTmuxSession() string {
 		return ""
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// copySessionName copies sess's Claude session name, the SendMessage address.
+func (m Model) copySessionName(sess *session.Session) (tea.Model, tea.Cmd) {
+	if sess == nil || sess.Status == session.StatusClosed || sess.PeerName == "" {
+		m.statusbar.SetError("no session name: only running Claude sessions have one")
+		return m, nil
+	}
+	write := m.copyText
+	if write == nil {
+		write = copyToClipboard
+	}
+	if err := write(sess.PeerName); err != nil {
+		m.statusbar.SetError("copy failed: " + err.Error())
+	} else {
+		m.statusbar.SetNotice("copied session name " + sess.PeerName)
+	}
+	return m, nil
 }
 
 // copyToClipboard copies text to the system clipboard via pbcopy, xclip, then

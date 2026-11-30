@@ -114,6 +114,7 @@ func (h *Harness) Enrich(s *session.Session) {
 		}
 	}
 	s.DisplayName = resolveTitle(meta.Name, meta.NameSource, aiTitle)
+	s.PeerName = meta.Name
 }
 
 // NativeStatus returns Claude's own status from ~/.claude/sessions, trusted at any

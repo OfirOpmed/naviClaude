@@ -29,6 +29,7 @@ const (
 type agentInfo struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
+	PeerName     string `json:"peer_name"` // Claude's own name, the SendMessage address
 	Status       string `json:"status"`
 	Reason       string `json:"reason"`     // why it is waiting, "" otherwise
 	Background   string `json:"background"` // background work keeping it working, e.g. "1 agent"
@@ -146,6 +147,7 @@ func toAgentInfo(s *session.Session, act *session.SessionActivity) agentInfo {
 	a := agentInfo{
 		ID:          s.ID,
 		Name:        sessionName(s),
+		PeerName:    s.PeerName,
 		TmuxSession: s.TmuxSession,
 		Target:      s.TmuxTarget,
 		PaneID:      s.TmuxPaneID,

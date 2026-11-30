@@ -105,4 +105,15 @@ func TestContextMenuFolderAndBranchItems(t *testing.T) {
 	if got := actions(m.buildItems(live, caps)); strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Errorf("live items = %v, want %v (no resume command for live sessions)", got, want)
 	}
+
+	live.PeerName = "repo-3f"
+	want = []string{"focus", "jump", "-", "detail", "-", "open_editor", "open_folder", "-",
+		"copy_name", "copy_id", "copy_path", "copy_branch", "-", "kill"}
+	if got := actions(m.buildItems(live, caps)); strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("named live items = %v, want %v", got, want)
+	}
+	closed.PeerName = "repo-3f"
+	if got := actions(m.buildItems(closed, caps)); strings.Contains(strings.Join(got, " "), "copy_name") {
+		t.Errorf("closed items = %v; a closed session has no address to copy", got)
+	}
 }

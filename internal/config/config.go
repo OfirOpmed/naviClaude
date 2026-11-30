@@ -111,6 +111,7 @@ type KeyBindings struct {
 	ToggleChanged  string `yaml:"toggle_changed"`
 	MoveWindow     string `yaml:"move_window"`
 	PinSession     string `yaml:"pin_session"`
+	CopyName       string `yaml:"copy_name"`
 	LineNumbers    string `yaml:"toggle_line_numbers"`
 	NextAttention  string `yaml:"next_attention"`
 	FilterWaiting  string `yaml:"filter_waiting"`
@@ -138,6 +139,7 @@ func DefaultConfig() Config {
 			ToggleChanged:  "F",
 			MoveWindow:     "m",
 			PinSession:     "p",
+			CopyName:       "y",
 			LineNumbers:    "#",
 			NextAttention:  "space",
 			FilterWaiting:  "w",

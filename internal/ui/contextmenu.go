@@ -230,8 +230,11 @@ func (m *ContextMenuModel) buildItems(s *session.Session, caps MenuCaps) []MenuI
 		)
 	}
 
+	items = append(items, MenuItem{IsSep: true})
+	if s.Status != session.StatusClosed && s.PeerName != "" {
+		items = append(items, MenuItem{Label: "Copy session name", Shortcut: "y", Action: "copy_name"})
+	}
 	items = append(items,
-		MenuItem{IsSep: true},
 		MenuItem{Label: "Copy session ID", Action: "copy_id"},
 		MenuItem{Label: "Copy project path", Action: "copy_path"},
 	)

@@ -190,7 +190,7 @@ func TestWriteAgentsJSONShape(t *testing.T) {
 	for k := range out[0] {
 		keys = append(keys, k)
 	}
-	want := []string{"background", "branch", "cwd", "id", "last_activity", "model", "name", "pane_id", "pid",
+	want := []string{"background", "branch", "cwd", "id", "last_activity", "model", "name", "pane_id", "peer_name", "pid",
 		"project", "reason", "self", "status", "subprocess", "target", "tmux_session"}
 	if len(keys) != len(want) {
 		t.Fatalf("keys = %v, want %v", keys, want)

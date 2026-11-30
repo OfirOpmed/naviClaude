@@ -69,6 +69,7 @@ func (m DetailModel) View() string {
 		{"Git Branch", s.GitBranch},
 		{"Status", s.Status.String()},
 		{"Session ID", s.ID},
+		{"Session Name", s.PeerName},
 		{"Tmux Target", s.TmuxTarget},
 	}
 

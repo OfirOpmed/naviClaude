@@ -388,15 +388,15 @@ func (m Model) rightPressSidebar(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 	return m.openContextMenu(hit, msg.X, msg.Y)
 }
 
-// openContextMenu selects the hit row and shows its menu at (x, y).
+// openContextMenu shows the hit row's menu at (x, y), keeping the selection and
+// preview where they are; the row stays hover-lit as the menu's target.
 func (m Model) openContextMenu(hit ui.SidebarHit, x, y int) (tea.Model, tea.Cmd) {
 	m.lastClickID = ""
 	var cmd tea.Cmd
 	if m.mode != ModeSearch {
 		cmd = m.setFocus(ModeList)
 	}
-	m.sidebar.SetCursor(hit.Index)
-	cmd = tea.Batch(cmd, m.afterSelectionChange())
+	m.sidebar.SetHover(hit.Index)
 	m.contextMenu.Show(x, y, hit.Session, m.menuCaps(hit.Session))
 	m.mode = ModeContextMenu
 	m.statusbar.SetMode(ModeContextMenu.String())

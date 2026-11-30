@@ -62,6 +62,10 @@ type Session struct {
 	// WaitingFor is the harness's reason while Waiting, e.g. "permission prompt".
 	WaitingFor string
 
+	// PeerName is Claude Code's own session name, the address other sessions
+	// message it by (SendMessage/ListAgents); "" for closed sessions.
+	PeerName string
+
 	// TmuxPaneID is the stable tmux pane id ("%12") for live sessions.
 	TmuxPaneID string
 

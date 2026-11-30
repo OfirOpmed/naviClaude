@@ -24,6 +24,7 @@ type KeyMap struct {
 	ToggleChanged  string
 	MoveWindow     string
 	PinSession     string
+	CopyName       string
 	LineNumbers    string
 	NextAttention  string
 	FilterWaiting  string
@@ -50,6 +51,7 @@ func DefaultKeyMap() KeyMap {
 		ToggleChanged:  "F",
 		MoveWindow:     "m",
 		PinSession:     "p",
+		CopyName:       "y",
 		LineNumbers:    "#",
 		NextAttention:  KeySpace,
 		FilterWaiting:  "w",
@@ -84,6 +86,7 @@ func keyFieldBindings(kb config.KeyBindings, km *KeyMap) []keyFieldBinding {
 		{"toggle_changed", kb.ToggleChanged, &km.ToggleChanged},
 		{"move_window", kb.MoveWindow, &km.MoveWindow},
 		{"pin_session", kb.PinSession, &km.PinSession},
+		{"copy_name", kb.CopyName, &km.CopyName},
 		{"toggle_line_numbers", kb.LineNumbers, &km.LineNumbers},
 		{"next_attention", kb.NextAttention, &km.NextAttention},
 		{"filter_waiting", kb.FilterWaiting, &km.FilterWaiting},
@@ -148,6 +151,7 @@ func (km KeyMap) HelpBindings() []HelpBinding {
 		{km.RenameSession, "Rename session / tmux session (on a header)"},
 		{km.MoveWindow, "Move to another tmux session"},
 		{km.PinSession, "Pin / unpin a session (or, on a header, its tmux session) to the top"},
+		{km.CopyName, "Copy session name (the address other Claude sessions message it by)"},
 		{km.KillSession, "Kill session"},
 		// Inspect the selected session
 		{km.ToggleChanged, "Changed files panel"},
